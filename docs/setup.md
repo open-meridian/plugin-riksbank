@@ -30,11 +30,10 @@ On the deployment's **Data sources** page (deployment admins), for each of
 
 ## The records
 
-SWESTR, its averages and index, the policy rate and the bonds' curve are
-each about a record named by a code at `riksbank`: `riksbank:SWESTR`,
-`riksbank:SWESTR average 1 week` (and `1 month`, `2 months`, `3 months`,
-`6 months`), `riksbank:SWESTR index`, `riksbank:Policy rate`,
-`riksbank:SE GVB`. The platform does not seed them yet, and the plugin never
-makes one: the Datasets page's Records tab shows each as not held, and its
-values wait until your deployment holds it. Each currency is found by its
-ISO 4217 code.
+SWESTR, its averages and index, the policy rate and the bonds' curve are each
+about a record named by a code at `riksbank`: `riksbank:SWESTR`,
+`riksbank:SWESTR average 1 week` (and `1 month`, `2 months`, `3 months`, `6
+months`), `riksbank:SWESTR index`, `riksbank:Policy rate`, `riksbank:SE GVB`.
+The plugin never makes one: while your deployment does not hold one, the
+Datasets page's Records tab shows it as not held, and its values wait until
+your deployment holds it. Each currency is found by its ISO 4217 code.
