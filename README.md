@@ -24,23 +24,28 @@ It is built on the SDK it pins, `open-meridian==0.37.1` (contract 30).
   7 and 10-year Swedish government bonds' yields, each a `benchmark_yield` at
   its tenor on one curve record, annual compounding on 30E/360 (the Swedish
   bond market's convention, as the Debt Office states it; the plugin's
-  statement, since the Riksbank states only per cent).
+  statement, since the Riksbank states only per cent); and the 1, 3 and
+  6-month Treasury bills' yields, each a `benchmark_yield` at its tenor on a
+  curve record of their own, a discount-basis yield, simple, actual/360 (the
+  Debt Office's convention for a Treasury bill; the plugin's statement).
 - **`<instance>:riksbank_fx`** (pushed as published, and pulled): each
   currency's daily rate against the krona, kronor per unit of the currency,
   the price of the currency's cash instrument in kronor, never inverted.
-- **Records:** SWESTR, its averages and index, the policy rate and the bonds'
-  curve are each asked of the deployment by a code at `riksbank`
+- **Records:** SWESTR, its averages and index, the policy rate the bonds' and the
+  Treasury bills' curves are each asked of the deployment by a code at `riksbank`
   (`riksbank:SWESTR`); one the deployment does not hold yet is reported
   missing, never minted, and its rates wait. Each currency resolves by its ISO
   4217 code.
 - **Not presented:** SWESTR's 12.5th and 87.5th percentiles (the contract's
-  percentile is a whole number); the Treasury bills; STIBOR and the other
+  percentile is a whole number); the 12-month Treasury bill (closed in
+  2010); STIBOR and the other
   closed or third-party market rates; the KIX and TCW indices; the closed
   currencies.
 
 ## Served, not kept
 
-The Riksbank's series list names Refinitiv as the government bonds' source,
+The Riksbank's series list names Refinitiv as the government bonds' and
+the Treasury bills' source,
 and whether its grant covers them is not stated. So `riksbank_curves` is
 read only when the lake wants a day, and the plugin keeps none of its
 answers. Its terms carry the clause for the deployment admin, whose licence

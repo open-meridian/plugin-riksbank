@@ -21,7 +21,7 @@ On the deployment's **Data sources** page (deployment admins), for each of
    declares no licence ([terms](terms.md)). `riksbank_rates` carries
    SWESTR's conditions: name Sveriges Riksbank as its administrator and
    source. `riksbank_curves` carries the clause "served, not kept": the
-   Riksbank names Refinitiv as the bonds' source, so the plugin reads them
+   Riksbank names Refinitiv as the bonds' and bills' source, so the plugin reads them
    only when wanted and keeps none of their answers; set its licence not to
    keep them unless your terms with Refinitiv allow it. Until a licence is
    set, the lake keeps the rows and reads every use right restrictively.
@@ -30,10 +30,11 @@ On the deployment's **Data sources** page (deployment admins), for each of
 
 ## The records
 
-SWESTR, its averages and index, the policy rate and the bonds' curve are each
+SWESTR, its averages and index, the policy rate and the bonds' and bills'
+curves are each
 about a record named by a code at `riksbank`: `riksbank:SWESTR`,
 `riksbank:SWESTR average 1 week` (and `1 month`, `2 months`, `3 months`, `6
-months`), `riksbank:SWESTR index`, `riksbank:Policy rate`, `riksbank:SE GVB`.
+months`), `riksbank:SWESTR index`, `riksbank:Policy rate`, `riksbank:SE GVB`, `riksbank:SE TB`.
 The plugin never makes one: while your deployment does not hold one, the
 Datasets page's Records tab shows it as not held, and its values wait until
 your deployment holds it. Each currency is found by its ISO 4217 code.

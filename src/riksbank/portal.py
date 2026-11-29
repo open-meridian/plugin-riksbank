@@ -6,9 +6,10 @@ These requests are made, and nothing else, each one series:
 - SWESTR, its averages and its index for a range of days --
   `/swestr/v1/SWESTR?fromDate=2026-11-09&toDate=2026-11-19`,
   `/swestr/v1/avg/SWESTRAVG1W?...`, `/swestr/v1/index/SWESTRINDEX?...`;
-- the policy rate, a government bond's yield or a currency's rate for a
-  range of days -- `/swea/v1/Observations/SECBREPOEFF/2026-11-09/2026-11-19`;
-  the bonds' only when the lake wants them;
+- the policy rate, a government bond's or a Treasury bill's yield, or a
+  currency's rate, for a range of days --
+  `/swea/v1/Observations/SECBREPOEFF/2026-11-09/2026-11-19`; the bonds' and
+  the bills' only when the lake wants them;
 - the exchange rates' latest, every currency in one answer --
   `/swea/v1/Observations/Latest/ByGroup/130`.
 
@@ -21,7 +22,9 @@ some 216 requests a day.
 
 `SyntheticPortal` answers from the real responses committed under
 responses/ (responses/index.json), recorded on 2026-11-19: each series'
-answer from 3 August to 19 November 2026, and the exchange rates' latest. A
+answer from 3 August to 19 November 2026, and the exchange rates' latest;
+and the Treasury bills' answers over the bonds' days, their values
+synthetic, laid out as the API answers (the bills are Refinitiv's). A
 range is answered with the recorded days in it, each as the Riksbank wrote
 it, and the rates' current range ends on its recording's last day whatever
 the clock says, so the plugin's tests and its e2e run on it, offline, the
@@ -48,6 +51,9 @@ from .series import AVERAGES, FX_GROUP, SWESTR, SWESTR_INDEX
 BASE = "https://api.riksbank.se"
 RATES, CURVES, FX = "rates", "curves", "fx"
 SOURCES = (RATES, CURVES, FX)
+#: The Treasury bills' recording, answered as the curves' are: synthetic
+#: values in the Riksbank's layout, since the bills' are Refinitiv's.
+BILLS_RECORDING = "bills"
 #: Where each API is.
 SWEA, SWESTR_API = "/swea/v1/", "/swestr/v1/"
 LATEST = f"{SWEA}Observations/Latest/ByGroup/{FX_GROUP}"
@@ -189,7 +195,7 @@ class SyntheticPortal:
         held = resources.files(__package__).joinpath("responses")
         index = json.loads(held.joinpath("index.json").read_text(encoding="utf-8"))
         self.recordings: dict[str, Recording] = {}
-        for source in SOURCES:
+        for source in (*SOURCES, BILLS_RECORDING):
             answers = json.loads(gzip.decompress(held.joinpath(index[source]["file"]).read_bytes()))
             self.recordings[source] = Recording(
                 {str(k): str(v) for k, v in answers.items()},

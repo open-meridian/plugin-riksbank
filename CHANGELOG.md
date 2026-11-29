@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Treasury bills:** the 1, 3 and 6-month Treasury bills' yields in `riksbank_curves`, on a record of their own (`riksbank:SE TB`), served, not kept, as the bonds are: a discount-basis yield, simple, actual/360, the Debt Office's convention for a bill.
+
 ## 0.1.0
 
 On open-meridian 0.36.0, contract 30. One plugin for the Riksbank's SWEA and
