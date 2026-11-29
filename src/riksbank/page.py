@@ -87,8 +87,8 @@ CONVENTIONS = {
     "index": "an index level, based 1 September 2021 = 100, actual/360, as the Riksbank states",
     "policy": "actual/360, simple: the plugin's statement; the Riksbank states per cent",
     CURVES: "annual, 30E/360: the plugin's statement, the Debt Office's convention",
-    "bills": "a discount-basis yield, simple, actual/360: the plugin's statement, the Debt "
-    "Office's convention",
+    "bills": "a simple yield on actual/360, the price being the face value divided by "
+    "1 + yield × days/360: the plugin's statement, the Debt Office's convention",
     FX: "kronor per unit of the currency, as the Riksbank states it",
 }
 

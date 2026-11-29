@@ -26,8 +26,10 @@ It is built on the SDK it pins, `open-meridian==0.37.1` (contract 30).
   bond market's convention, as the Debt Office states it; the plugin's
   statement, since the Riksbank states only per cent); and the 1, 3 and
   6-month Treasury bills' yields, each a `benchmark_yield` at its tenor on a
-  curve record of their own, a discount-basis yield, simple, actual/360 (the
-  Debt Office's convention for a Treasury bill; the plugin's statement).
+  curve record of their own, a simple yield on actual/360, the price being the
+  face value divided by 1 + yield × days/360 (the Debt Office's convention for
+  a Treasury bill, as its calculation example works it; the plugin's
+  statement).
 - **`<instance>:riksbank_fx`** (pushed as published, and pulled): each
   currency's daily rate against the krona, kronor per unit of the currency,
   the price of the currency's cash instrument in kronor, never inverted.

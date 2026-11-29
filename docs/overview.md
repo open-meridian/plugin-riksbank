@@ -28,9 +28,11 @@ for it.
   Riksbank's SWESTR framework states it; the policy rate the same, the
   plugin's statement of the krona money market's. The bond yields are
   recorded annual on 30E/360, the Swedish bond market's convention as the
-  Debt Office states it; the Treasury bills a discount-basis yield, simple,
-  actual/360, the Debt Office's convention for a bill. The Riksbank states
-  only per cent.
+  Debt Office states it; the Treasury bills a simple yield on actual/360,
+  the price being the face value divided by 1 + yield × days/360, the Debt
+  Office's convention for a bill as its calculation example works it
+  (https://www.riksgalden.se/globalassets/dokument_eng/debt/calculation/treasury-bills-2023.pdf).
+  The Riksbank states only per cent.
 - **SWESTR's volume** is stated in SEK millions and recorded as the kronor
   it is. SWESTR, its averages and index carry the time the Riksbank
   published them.
