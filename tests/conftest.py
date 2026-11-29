@@ -34,6 +34,7 @@ HELD = {
     "SWESTR index": "INS-SWESTRINDEX",
     "Policy rate": "INS-POLICY",
     "SE GVB": "INS-SEGVB",
+    "SE TB": "INS-SETB",
 }
 
 

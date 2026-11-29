@@ -18,11 +18,12 @@ and SWESTR's conditions for use
   names Sveriges Riksbank as SWESTR's administrator and source and states
   its conditions; processed figures are kept distinguishable. They may be
   used in pricing tools.
-- **Government bond yields.** The Riksbank's own series list names
-  Refinitiv as their source; whether the Riksbank's grant covers them is
+- **Government bond and Treasury bill yields.** The Riksbank's own series
+  list names Refinitiv as their source; whether the Riksbank's grant covers them is
   not stated.
 
-**Served, not kept.** The government bond yields (`riksbank_curves`) are
+**Served, not kept.** The government bond and Treasury bill yields
+(`riksbank_curves`) are
 read only when your lake wants a day, and the plugin keeps none of their
 answers. Their terms carry the clause, and "served, not kept" is the
 licence default it asks you to set.

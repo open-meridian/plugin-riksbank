@@ -28,8 +28,23 @@ constant-maturity point. Their convention, annual compounding on 30E/360, is
 the Swedish bond market's, as the Debt Office's calculation example states
 it ("Day-count convention: 30E/360", the yield compounding once a year;
 https://www.riksgalden.se/globalassets/dokument_eng/debt/calculation/nominal-bonds-2023.pdf)
--- the plugin's statement; the Riksbank states "per cent". The Treasury
-bills (group 6) are **not carried** in this version.
+-- the plugin's statement; the Riksbank states "per cent".
+
+**Treasury bills** (`riksbank_curves`, SWEA, group 6). The 1, 3 and 6-month
+Swedish Treasury bills' yields (`SETB1MBENCH`, `SETB3MBENCH`,
+`SETB6MBENCH`), each a `benchmark_yield` at its tenor on one `rate_curve`
+record of their own, served and not kept as the bonds are. The Riksbank
+names each "Swedish Treasury Bill maturity <n> months", sourced from
+Refinitiv. A bill pays only its face value at maturity and is bought at a
+discount to it: "For a treasury bill, the only cash flow occurs on the loan
+maturity date", and "The settlement amount is calculated by discounting the
+face value with the yield", on "Day-count convention: act/360" (the Debt
+Office's calculation example,
+https://www.riksgalden.se/globalassets/dokument_eng/debt/calculation/treasury-bills-2023.pdf).
+Its worked figures divide the face value by 1 + yield x days/360: a yield
+on a discount basis, simple, actual/360 -- not a bank-discount rate taken
+off the face value -- the plugin's statement; the Riksbank states "per
+cent". The 12-month bill (`SETB12MBENCH`) closed in 2010 and is not read.
 
 **FX** (`riksbank_fx`, SWEA group 130, "Currencies against Swedish
 kronor"): each currency's daily mid rate, kronor per one unit of the
@@ -58,6 +73,9 @@ INTEREST_RATE, INDEX, RATE_CURVE = "interest_rate", "index", "rate_curve"
 #: The krona money market's convention, and the Swedish bond market's.
 MONEY_MARKET_360 = RateConvention(day_count="act_360", compounding="simple")
 BOND = RateConvention(day_count="thirty_e_360", compounding="compounded", periods_per_year=1)
+#: The Swedish Treasury bill's: the face value discounted at a simple yield
+#: on actual/360, as the Debt Office's calculation example works it.
+BILL = RateConvention(day_count="act_360", compounding="simple")
 SWESTR_INDEX_BASE = "2021-09-01=100"
 #: SWESTR's volume is stated in millions of kronor.
 VOLUME_SCALE = 6
@@ -96,6 +114,7 @@ AVERAGE_RECORDS = {
     for series, period in AVERAGES.items()
 }
 BONDS_RECORD = Record("SE GVB", RATE_CURVE, "Swedish Government Bonds (SE GVB) yields")
+BILLS_RECORD = Record("SE TB", RATE_CURVE, "Swedish Treasury Bills (SE TB) yields")
 
 #: Each rate series: its record and kind, in the Riksbank's order.
 RATE_KINDS: dict[str, tuple[Record, str]] = {
@@ -104,14 +123,22 @@ RATE_KINDS: dict[str, tuple[Record, str]] = {
     SWESTR_INDEX: (INDEX_RECORD, "index_level"),
     POLICY_RATE: (POLICY_RECORD, "fixing"),
 }
-RECORDS = (*(r for r, _ in RATE_KINDS.values()), BONDS_RECORD)
+RECORDS = (*(r for r, _ in RATE_KINDS.values()), BONDS_RECORD, BILLS_RECORD)
 
 #: The government bonds carried, by SWEA series, and each one's tenor.
 BONDS = {"SEGVB2YC": "2Y", "SEGVB5YC": "5Y", "SEGVB7YC": "7Y", "SEGVB10YC": "10Y"}
+#: The Treasury bills carried, by SWEA series, and each one's tenor.
+BILLS = {"SETB1MBENCH": "1M", "SETB3MBENCH": "3M", "SETB6MBENCH": "6M"}
+#: The records the pulled dataset's series are recorded against, and each
+#: one's convention.
+CURVE_RECORDS = {
+    **{series: (BONDS_RECORD, BOND) for series in BONDS},
+    **{series: (BILLS_RECORD, BILL) for series in BILLS},
+}
 #: What the Riksbank publishes beside them and is not carried, and why.
 NOT_CARRIED = {
     "SWESTR percentiles": "the 12.5th and 87.5th: the contract's percentile is a whole number",
-    "SE TB": "Treasury bills (Refinitiv): not carried in this version",
+    "SE TB 12 Months": "the 12-month Treasury bill: closed in 2010, not read",
     "STIBOR, SE MB, SE CP": "closed, or another administrator's rates: not carried",
     "KIX, TCW": "krona indices: a DerivedSeries, not carried in this version",
 }

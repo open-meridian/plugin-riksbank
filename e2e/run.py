@@ -9,8 +9,8 @@ library only.
 2. Sample data on: the plugin reads the committed answers; each currency
    resolves to its cash instrument by ISO 4217 code and the exchange rates'
    latest are recorded, each the price of the currency's cash instrument in
-   kronor; each of the nine records (SWESTR, its five averages, its index,
-   the policy rate, the bonds' curve) is asked of the deployment by its
+   kronor; each of the ten records (SWESTR, its five averages, its index,
+   the policy rate, the bonds' curve, the Treasury bills' curve) is asked of the deployment by its
    code at `riksbank` and, since the platform seeds none yet, reported
    missing, never minted, its rates waiting.
 3. Parity: `read_connection` and `read_datasets` answer what the pages show,
@@ -44,8 +44,8 @@ DATASETS = {f"{INSTANCE}:{k}": k for k in ("riksbank_rates", "riksbank_curves", 
 FX = f"{INSTANCE}:riksbank_fx"
 #: The dataset served, not kept (rulings 132 and 143).
 NOT_KEPT = (f"{INSTANCE}:riksbank_curves",)
-#: The nine records, each reported missing once a process.
-MISSES = 9
+#: The ten records, each reported missing once a process.
+MISSES = 10
 
 
 class Failed(Exception):
@@ -239,10 +239,10 @@ def run():
     print(f"e2e OK in {int(time.time() - started)}s on the plugin harness: the Riksbank's API "
           f"unreachable said on Connection, nothing recorded; sample data's exchange rates recorded "
           f"against each currency's cash instrument and read back (the dollar 10.14101 SEK, a close), "
-          f"and a past day wanted, answered from that currency's series; the nine records asked by "
+          f"and a past day wanted, answered from that currency's series; the ten records asked by "
           f"their code at riksbank and, held by none, reported missing and never minted; both tools "
           f"answering what the pages show and core listing the three datasets as declared, the bonds "
-          f"pulled only; `store lake` as e2e/expected.lake; and a new container recording nothing twice")
+          f"and bills pulled only; `store lake` as e2e/expected.lake; and a new container recording nothing twice")
 
 
 def main():

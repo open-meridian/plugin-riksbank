@@ -12,15 +12,17 @@ SWESTR APIs; their keys proposed, the product owner's to approve):
   rates, daily; pushed as the Riksbank publishes them and any past day
   pulled when the lake wants it;
 - **`riksbank_curves`**: the 2, 5, 7 and 10-year Swedish government bonds'
-  yields, `benchmark_yield` at each tenor on one record (ruling 130) --
-  rates, daily;
+  yields, `benchmark_yield` at each tenor on one record (ruling 130), and
+  the 1, 3 and 6-month Treasury bills' on a record of their own -- rates,
+  daily;
 - **`riksbank_fx`**: the daily exchange rates against the krona, each the
   price of a currency's cash instrument in kronor -- prices, daily; pushed
   as published and any past day pulled when wanted.
 
 **Served, not kept** (rulings 132 and 143, as plugin-fred's
 `fred_restricted` and plugin-riksbank's curves say it). The Riksbank's
-own series list names Refinitiv as the government bonds' source
+own series list names Refinitiv as the government bonds' and the Treasury
+bills' source
 (https://api.riksbank.se/swea/v1/Series, `source`), and whether its grant
 covers them is not stated. So `riksbank_curves` is pulled only, never
 pushed, and its answers are never kept in the plugin's storage; the rows the
@@ -90,9 +92,9 @@ TERMS = {
     ),
     RIKSBANK_CURVES: API_TERMS
     + (
-        " The government bonds' yields are Refinitiv's, as the Riksbank's series list states "
-        "their source; whether the Riksbank's grant covers them is not stated. Using them "
-        "beyond that may need Refinitiv's permission."
+        " The government bonds' and Treasury bills' yields are Refinitiv's, as the Riksbank's "
+        "series list states their source; whether the Riksbank's grant covers them is not "
+        "stated. Using them beyond that may need Refinitiv's permission."
     )
     + NOT_KEPT_CLAUSE,
     RIKSBANK_FX: API_TERMS

@@ -38,7 +38,14 @@ from . import records
 from .declared import CATALOGUE
 from .feed import DATASETS, Feed, SourceStatus, Status
 from .portal import BASE, CURVES, FX, RATES, SOURCES, SWEA, SWESTR_API
-from .series import AVERAGE_RECORDS, BONDS_RECORD, INDEX_RECORD, NOT_CARRIED, POLICY_RECORD
+from .series import (
+    AVERAGE_RECORDS,
+    BILLS_RECORD,
+    BONDS_RECORD,
+    INDEX_RECORD,
+    NOT_CARRIED,
+    POLICY_RECORD,
+)
 
 TITLE = "Riksbank"
 #: The kit these pages are built on: 0.12.0's "Facts" and "Next step".
@@ -80,6 +87,8 @@ CONVENTIONS = {
     "index": "an index level, based 1 September 2021 = 100, actual/360, as the Riksbank states",
     "policy": "actual/360, simple: the plugin's statement; the Riksbank states per cent",
     CURVES: "annual, 30E/360: the plugin's statement, the Debt Office's convention",
+    "bills": "a discount-basis yield, simple, actual/360: the plugin's statement, the Debt "
+    "Office's convention",
     FX: "kronor per unit of the currency, as the Riksbank states it",
 }
 
@@ -199,6 +208,8 @@ def _record_dataset(code: str) -> tuple[str, str, str]:
     """A record's dataset, what it is recorded as, and its convention."""
     if code == BONDS_RECORD.code:
         return DATASETS[CURVES], "benchmark yields at 2, 5, 7 and 10 years", CONVENTIONS[CURVES]
+    if code == BILLS_RECORD.code:
+        return DATASETS[CURVES], "benchmark yields at 1, 3 and 6 months", CONVENTIONS["bills"]
     if code == INDEX_RECORD.code:
         return DATASETS[RATES], "index levels", CONVENTIONS["index"]
     if code in {r.code for r in AVERAGE_RECORDS.values()}:
@@ -247,7 +258,7 @@ def datasets_read(status: Status, feed: Feed | None) -> records.DatasetsRead:
         records.RecordRead(
             code=held,
             name=why,
-            dataset=DATASETS[CURVES] if held == "SE TB" else DATASETS[RATES],
+            dataset=DATASETS[CURVES] if held.startswith("SE TB") else DATASETS[RATES],
             recorded_as="not carried",
             convention="",
             instrument_id="",

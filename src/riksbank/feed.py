@@ -76,10 +76,12 @@ from .portal import (
 )
 from .raw import RawStore
 from .series import (
-    BOND,
+    BILLS,
+    BILLS_RECORD,
     BONDS,
     BONDS_RECORD,
     CURRENCIES,
+    CURVE_RECORDS,
     KRONA,
     MONEY_MARKET_360,
     RATE_KINDS,
@@ -103,7 +105,7 @@ PULLED = (CURVES,)
 #: Each source's series, in the order read.
 SERIES = {
     RATES: tuple(RATE_KINDS),
-    CURVES: tuple(BONDS),
+    CURVES: (*BONDS, *BILLS),
     FX: tuple(fx_series(code) for code in CURRENCIES),
 }
 #: The most days one want is answered for: a year.
@@ -300,8 +302,10 @@ class Feed(data.Role):
         return ""
 
     async def resolve_pulled(self) -> None:
-        """The bonds' record, resolved so a want can name it."""
-        await self.record_of(BONDS_RECORD)
+        """The bonds' and the bills' records, resolved so a want can name
+        them."""
+        for record in (BONDS_RECORD, BILLS_RECORD):
+            await self.record_of(record)
 
     # ── Recording ───────────────────────────────────────────────────────
 
@@ -355,12 +359,12 @@ class Feed(data.Role):
 
     async def _curve_rows(self, read: Observations) -> list[Any]:
         rows: list[Any] = []
-        subject = await self.record_of(BONDS_RECORD)
-        if not subject:
-            return rows
         for seen in read.observations:
-            tenor = BONDS.get(seen.series)
-            if tenor is None:
+            record, convention = CURVE_RECORDS.get(seen.series, (None, None))
+            if record is None or convention is None:
+                continue
+            subject = await self.record_of(record)
+            if not subject:
                 continue
             rows.append(
                 self.rates.rate(
@@ -369,12 +373,12 @@ class Feed(data.Role):
                     "benchmark_yield",
                     rates.percent(seen.text),
                     business_date=seen.day,
-                    convention=BOND,
-                    tenor=tenor,
-                    series=BONDS_RECORD.code,
+                    convention=convention,
+                    tenor=BONDS.get(seen.series) or BILLS[seen.series],
+                    series=record.code,
                 )
             )
-            self._note(self.status.records[BONDS_RECORD.code], seen.day)
+            self._note(self.status.records[record.code], seen.day)
         return rows
 
     async def _prices(
@@ -457,7 +461,7 @@ class Feed(data.Role):
     async def check(self) -> dict[str, Outcome]:
         """Read the rates' current range and the exchange rates' latest, and
         record each where this process has not recorded it as it reads now;
-        resolve the bonds' record, so a want can name it."""
+        resolve the bonds' and the bills' records, so a want can name them."""
         done: dict[str, Outcome] = {}
         for source in (RATES, FX):
             held = self.status.sources[source]
@@ -526,7 +530,9 @@ class Feed(data.Role):
     def _series_of(self, source: str, asked: list[str]) -> list[str]:
         """The series a want's subjects need read."""
         if source == CURVES:
-            return list(BONDS)
+            held = {h.instrument_id: c for c, h in self.status.records.items() if h.instrument_id}
+            wanted = {held[a] for a in asked if a in held}
+            return [s for s, (r, _) in CURVE_RECORDS.items() if r.code in wanted]
         if source == FX:
             codes = {h.instrument_id: c for c, h in self.status.currencies.items()}
             return [fx_series(codes[s]) for s in asked if s in codes]
@@ -537,7 +543,9 @@ class Feed(data.Role):
         if source == FX:
             return {h.instrument_id for h in self.status.currencies.values() if h.instrument_id}
         codes = (
-            [BONDS_RECORD.code] if source == CURVES else [r.code for r, _ in RATE_KINDS.values()]
+            [BONDS_RECORD.code, BILLS_RECORD.code]
+            if source == CURVES
+            else [r.code for r, _ in RATE_KINDS.values()]
         )
         return {
             h.instrument_id

@@ -72,7 +72,8 @@ def test_the_tools_answer_what_the_pages_show(client: PageClient) -> None:
     assert held["Policy rate"]["miss"] == "not held: reported missing"
     assert held["USD"]["instrument_id"] == USD and held["USD"]["latest_day"] == "2026-11-19"
     assert held["SE GVB"]["latest_day"] == "2026-11-18"
-    assert held["SE TB"]["miss"] == "not carried"
+    assert held["SE TB"]["instrument_id"] == HELD["SE TB"] and not held["SE TB"]["miss"]
+    assert held["SE TB 12 Months"]["miss"] == "not carried"
 
 
 def test_before_the_first_check_and_not_reached(tmp_path: Path) -> None:
