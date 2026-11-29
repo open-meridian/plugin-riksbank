@@ -92,3 +92,16 @@ def test_the_figures_are_the_data_roles(client: PageClient) -> None:
     work = page_module._held["feed"]
     said = figures(work.status, work)
     assert [f.label for f in said][:3] == ["Connection", "Entitled at the vendor", "Stream"]
+
+
+def test_the_bills_convention_is_said_as_a_simple_yield_not_a_discount_rate() -> None:
+    root = Path(__file__).resolve().parents[1]
+    said = {
+        "README.md": (root / "README.md").read_text(encoding="utf-8"),
+        "docs/overview.md": (root / "docs" / "overview.md").read_text(encoding="utf-8"),
+        "the Datasets page": page_module.CONVENTIONS["bills"],
+    }
+    for where, text in said.items():
+        assert "discount-basis" not in text, where
+        assert "simple yield on actual/360" in text, where
+        assert "1 + yield × days/360" in text, where
