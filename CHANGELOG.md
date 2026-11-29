@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **A range's last day:** a want ending just before midnight in Stockholm no longer asks for the day after it (its bounds are read in whole seconds, never through a float).
 - **Treasury bills:** the 1, 3 and 6-month Treasury bills' yields in `riksbank_curves`, on a record of their own (`riksbank:SE TB`), served, not kept, as the bonds are: a discount-basis yield, simple, actual/360, the Debt Office's convention for a bill.
 
 ## 0.1.0
