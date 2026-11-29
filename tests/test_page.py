@@ -37,7 +37,7 @@ def test_each_page_is_managed_alone(client: PageClient) -> None:
         (DATASETS_PAGE, "write"): 403,
         (DATASETS_PAGE, "read"): 403,
     }
-    client.assert_no_account_data("10.14101", "111.31230661", "1.884", "3.103")
+    client.assert_no_account_data("10.14101", "111.31230661", "1.884", "2.812")
 
 
 def test_connection_and_its_sources(client: PageClient) -> None:

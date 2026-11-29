@@ -20,11 +20,12 @@ every 13 seconds, says who it is in its User-Agent, and checks hourly: the
 rates' current range (eight requests) and the exchange rates' latest (one),
 some 216 requests a day.
 
-`SyntheticPortal` answers from the real responses committed under
-responses/ (responses/index.json), recorded on 2026-11-19: each series'
-answer from 3 August to 19 November 2026, and the exchange rates' latest;
-and the Treasury bills' answers over the bonds' days, their values
-synthetic, laid out as the API answers (the bills are Refinitiv's). A
+`SyntheticPortal` answers from the responses committed under responses/
+(responses/index.json), recorded on 2026-11-19: the rates' and exchange
+rates' real answers from 3 August to 19 November 2026, and the exchange
+rates' latest; and the bonds' and the Treasury bills' answers over the
+bonds' days, their values synthetic, laid out as the API answers (both are
+Refinitiv's). A
 range is answered with the recorded days in it, each as the Riksbank wrote
 it, and the rates' current range ends on its recording's last day whatever
 the clock says, so the plugin's tests and its e2e run on it, offline, the
@@ -52,7 +53,8 @@ BASE = "https://api.riksbank.se"
 RATES, CURVES, FX = "rates", "curves", "fx"
 SOURCES = (RATES, CURVES, FX)
 #: The Treasury bills' recording, answered as the curves' are: synthetic
-#: values in the Riksbank's layout, since the bills' are Refinitiv's.
+#: values in the Riksbank's layout, since the bills', like the bonds', are
+#: Refinitiv's.
 BILLS_RECORDING = "bills"
 #: Where each API is.
 SWEA, SWESTR_API = "/swea/v1/", "/swestr/v1/"

@@ -97,7 +97,7 @@ def test_the_bonds_wanted_benchmark_yields_never_kept(tmp_path: Path) -> None:
     assert sorted(bonds) == [2, 5, 7, 10]
     ten = bonds[10]
     assert ten.kind == ops.RATE_KIND_BENCHMARK_YIELD and ten.tenor.unit == ops.TENOR_UNIT_YEAR
-    assert str(as_decimal(ten.value.value)) == "3.103"
+    assert str(as_decimal(ten.value.value)) == "2.812"
     assert ten.convention.day_count == ops.DAY_COUNT_THIRTY_E_360
     assert ten.convention.compounding == ops.COMPOUNDING_COMPOUNDED
     assert ten.convention.periods_per_year == 1
