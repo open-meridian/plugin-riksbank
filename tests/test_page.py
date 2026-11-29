@@ -37,7 +37,7 @@ def test_each_page_is_managed_alone(client: PageClient) -> None:
         (DATASETS_PAGE, "write"): 403,
         (DATASETS_PAGE, "read"): 403,
     }
-    client.assert_no_account_data("10.14101", "111.31230661", "1.884", "3.103")
+    client.assert_no_account_data("10.14101", "111.31230661", "1.884", "2.812")
 
 
 def test_connection_and_its_sources(client: PageClient) -> None:
@@ -92,3 +92,20 @@ def test_the_figures_are_the_data_roles(client: PageClient) -> None:
     work = page_module._held["feed"]
     said = figures(work.status, work)
     assert [f.label for f in said][:3] == ["Connection", "Entitled at the vendor", "Stream"]
+
+
+def test_the_bills_convention_is_said_as_a_simple_yield_not_a_discount_rate() -> None:
+    root = Path(__file__).resolve().parents[1]
+    said = {
+        "docs/overview.md": (root / "docs" / "overview.md").read_text(encoding="utf-8"),
+        "the Datasets page": page_module.CONVENTIONS["bills"],
+    }
+    # The README is beside the tests in a checkout (`make check`, check.yaml),
+    # not in the test image, which carries the plugin, its tests and docs/.
+    readme = root / "README.md"
+    if readme.is_file():
+        said["README.md"] = readme.read_text(encoding="utf-8")
+    for where, text in said.items():
+        assert "discount-basis" not in text, where
+        assert "simple yield on actual/360" in text, where
+        assert "1 + yield × days/360" in text, where

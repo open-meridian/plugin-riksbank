@@ -41,10 +41,10 @@ maturity date", and "The settlement amount is calculated by discounting the
 face value with the yield", on "Day-count convention: act/360" (the Debt
 Office's calculation example,
 https://www.riksgalden.se/globalassets/dokument_eng/debt/calculation/treasury-bills-2023.pdf).
-Its worked figures divide the face value by 1 + yield x days/360: a yield
-on a discount basis, simple, actual/360 -- not a bank-discount rate taken
-off the face value -- the plugin's statement; the Riksbank states "per
-cent". The 12-month bill (`SETB12MBENCH`) closed in 2010 and is not read.
+Its worked figures divide the face value by 1 + yield x days/360: a simple
+yield on actual/360 -- not a bank-discount rate taken off the face value --
+the plugin's statement; the Riksbank states "per cent". The 12-month bill
+(`SETB12MBENCH`) closed in 2010 and is not read.
 
 **FX** (`riksbank_fx`, SWEA group 130, "Currencies against Swedish
 kronor"): each currency's daily mid rate, kronor per one unit of the

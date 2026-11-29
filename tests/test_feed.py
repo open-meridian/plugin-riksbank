@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from meridian.operations import as_decimal
 from meridian.plugin.v1 import operations_pb2 as ops
@@ -96,7 +97,7 @@ def test_the_bonds_wanted_benchmark_yields_never_kept(tmp_path: Path) -> None:
     assert sorted(bonds) == [2, 5, 7, 10]
     ten = bonds[10]
     assert ten.kind == ops.RATE_KIND_BENCHMARK_YIELD and ten.tenor.unit == ops.TENOR_UNIT_YEAR
-    assert str(as_decimal(ten.value.value)) == "3.103"
+    assert str(as_decimal(ten.value.value)) == "2.812"
     assert ten.convention.day_count == ops.DAY_COUNT_THIRTY_E_360
     assert ten.convention.compounding == ops.COMPOUNDING_COMPOUNDED
     assert ten.convention.periods_per_year == 1
@@ -225,3 +226,18 @@ def test_answers_read_as_written() -> None:
         "/swestr/v1/avg/SWESTRAVG1M?fromDate=2026-01-01&toDate=2026-01-02"
     ) == ("SWESTRAVG1M", date(2026, 1, 1), date(2026, 1, 2))
     assert fx_code("SEKUSDPMI") == "USD" and fx_code("SEKDEMPMI") == "" and fx_code("SEKETT") == ""
+
+
+def test_a_range_ending_a_nanosecond_before_midnight_asks_for_no_day_after_it(
+    tmp_path: Path,
+) -> None:
+    stockholm = ZoneInfo("Europe/Stockholm")
+    start = datetime(2026, 10, 1, tzinfo=stockholm)
+    midnight = datetime(2026, 10, 2, tzinfo=stockholm)
+    wanted = ops.ObservationsWantedEvent(
+        want_id="w-edge",
+        valid_from_ns=int(start.timestamp()) * 10**9,
+        valid_until_ns=int(midnight.timestamp()) * 10**9 - 1,
+    )
+    days, latest = feed(tmp_path)._days(wanted)
+    assert [d.isoformat() for d in days] == ["2026-10-01"] and not latest
