@@ -117,6 +117,38 @@ def test_the_bonds_answers_are_never_kept(tmp_path: Path) -> None:
     assert not any("SEGVB" in k for k in feed(tmp_path).raw.keys())  # noqa: SIM118 - RawStore.keys
 
 
+def test_the_treasury_bills_wanted_benchmark_yields_act_360_never_kept(tmp_path: Path) -> None:
+    plugin = heard(tmp_path, want("w-tb", [HELD["SE TB"]], day="2026-11-18", dataset=CURVES))
+    bills = {r.tenor.count: r for r in rates_of(plugin, HELD["SE TB"])}
+    assert sorted(bills) == [1, 3, 6]
+    assert {r.tenor.unit for r in bills.values()} == {ops.TENOR_UNIT_MONTH}
+    three = bills[3]
+    assert three.kind == ops.RATE_KIND_BENCHMARK_YIELD
+    assert str(as_decimal(three.value.value)) == "1.745"
+    assert three.convention.day_count == ops.DAY_COUNT_ACT_360
+    assert three.convention.compounding == ops.COMPOUNDING_SIMPLE
+    assert three.meta.source.dataset == CURVES and not three.meta.HasField("raw")
+    assert not rates_of(plugin, HELD["SE GVB"])
+
+
+def test_the_treasury_bills_alone_are_read_for_them_and_never_kept(tmp_path: Path) -> None:
+    plugin = resolving(Recorder(INSTANCE))
+    work = feed(tmp_path, plugin)
+    asyncio.run(work.check())
+    asked_for = want("w-tb", [HELD["SE TB"]], day="2026-11-17", dataset=CURVES)
+    plugin.answer("ObservationsWanted", lambda _: asked_for.message)
+    asyncio.run(plugin.hear(work))
+    portal = work.portal
+    assert isinstance(portal, SyntheticPortal)
+    series = {a[0] for p in portal.asked if (a := asked(p))}
+    assert {"SETB1MBENCH", "SETB3MBENCH", "SETB6MBENCH"} <= series
+    assert not any(s.startswith("SEGVB") for s in series)
+    assert not any("SETB" in k for k in work.raw.keys())  # noqa: SIM118 - RawStore.keys
+    assert any(
+        r.meta.subjects[0].entity_id == HELD["SE TB"] for r in rates_of(plugin, HELD["SE TB"])
+    )
+
+
 def test_a_currency_wanted_reads_its_series_alone(tmp_path: Path) -> None:
     plugin = resolving(Recorder(INSTANCE))
     portal = SyntheticPortal()
