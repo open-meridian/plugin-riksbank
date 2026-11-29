@@ -97,10 +97,14 @@ def test_the_figures_are_the_data_roles(client: PageClient) -> None:
 def test_the_bills_convention_is_said_as_a_simple_yield_not_a_discount_rate() -> None:
     root = Path(__file__).resolve().parents[1]
     said = {
-        "README.md": (root / "README.md").read_text(encoding="utf-8"),
         "docs/overview.md": (root / "docs" / "overview.md").read_text(encoding="utf-8"),
         "the Datasets page": page_module.CONVENTIONS["bills"],
     }
+    # The README is beside the tests in a checkout (`make check`, check.yaml),
+    # not in the test image, which carries the plugin, its tests and docs/.
+    readme = root / "README.md"
+    if readme.is_file():
+        said["README.md"] = readme.read_text(encoding="utf-8")
     for where, text in said.items():
         assert "discount-basis" not in text, where
         assert "simple yield on actual/360" in text, where
