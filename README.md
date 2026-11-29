@@ -93,4 +93,6 @@ is not affiliated with or endorsed by Sveriges Riksbank.
 ## Licence
 
 Apache-2.0 (LICENSE, NOTICE). The Riksbank's answers under
-`src/riksbank/responses/` are as received on 2026-11-19.
+`src/riksbank/responses/` are as received on 2026-11-19, but for the
+government bonds' and the Treasury bills' (Refinitiv-sourced), whose values
+are synthetic, laid out as the API answers.
