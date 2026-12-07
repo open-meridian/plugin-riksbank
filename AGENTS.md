@@ -2,7 +2,7 @@
 
 The Riksbank's SWESTR, its averages and index, the policy rate, government
 bond yields and exchange rates as an Open Meridian data plugin, in Python on
-the open-meridian SDK (0.36.0, contract 30). Its one role is `data`. It is
+the open-meridian SDK (0.38.0, contract 31). Its one role is `data`. It is
 the Riksbank's data plugin in Tier 1 of the approved build order (the
 product owner, items 128, 129, 130, 132 and 143, 2026-11-19): one plugin
 for the Riksbank's SWEA and SWESTR APIs.
